@@ -12,8 +12,6 @@ tags:
 
 Chrome 的企业 SAML 登录流程里有一个"凭证传递 API"（credentials passing API）。它的设计用途是让 SAML IdP 的页面把用户刚刚输入的密码交给 Chrome，并且只允许 IdP 页面调用。但承载这类调用的消息通道在凭证路径上没有做任何 origin 校验，结果是：IdP 登录页里嵌入的**任意跨源 iframe**，包括统计脚本、广告、客服挂件，或者任何被入侵的第三方内容，都能调用这个 API，把攻击者选定的值设成用户的登录密码。API 一旦被调用，用户真实输入的密码就会被丢弃。
 
-我在 Chrome 156.0.8078.80（stable，Windows）上动态验证了完整链路，并在 2026-11-06 提交给 Google VRP。Google 在自动回执发出 11 分钟后写明已在 Linux 上复现成功，覆盖 extended（M148）、stable（M156）、beta（M158）、latest（M159）四个渠道，随后有工程师留言，因严重级别为 S0/S1 而设置了修复里程碑。报告的最终状态是 **Duplicate**（重复报告），报告页面上没有奖金记录。
-
 ## 1. 背景：这个 API 为什么存在
 
 企业用户通过 SAML 单点登录进入 Chrome 或 ChromeOS 时，身份验证发生在公司的 IdP 页面上。验证成功后，Chrome 拿到的是 SAML 断言，而不是用户的密码。但 ChromeOS 需要密码来加密用户数据并支持离线登录，所以 Chrome 提供了一个 API，让 IdP 页面在验证完用户之后主动把密码传给 Chrome。`saml_injected.js` 文件头的注释写得很清楚：
