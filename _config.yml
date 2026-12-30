@@ -24,7 +24,13 @@ post_asset_folder: false
 theme: cactus
 theme_config:
   colorscheme: dark
-  logo:`n    enabled: true
+  logo:
+    enabled: true
+    width: 50
+    height: 50
+    url: /images/logo.png
+    gravatar: false
+    grayout: true
   nav:
     h0m3: /
     ab0ut: /about/
