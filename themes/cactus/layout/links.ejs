@@ -1,0 +1,25 @@
+<article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+  <%- partial('_partial/post/gallery') %>
+  <div class="content" itemprop="articleBody">
+    <div id="links" class="links-content">
+      <div class="friend-list">
+        <% var links = site.data.links || [] %>
+        <% links.forEach(function(link) { %>
+          <div class="friend-card">
+            <a class="friend-avatar-link" target="_blank" rel="noopener" href="<%= link.url %>">
+              <img class="friend-avatar" src="<%- url_for(link.avatar || theme.logo.url) %>" alt="<%= link.name %>">
+            </a>
+            <div class="friend-card-content">
+              <div>
+                <a class="friend-name" target="_blank" rel="noopener" href="<%= link.url %>"><%= link.name %></a>
+              </div>
+              <% if (link.description) { %>
+                <div class="friend-description"><%= link.description %></div>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</article>

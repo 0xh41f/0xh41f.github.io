@@ -1,0 +1,58 @@
+.links-content
+  margin-top: 1rem
+
+  .friend-list
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 1rem
+
+  .friend-card
+    display: flex
+    align-items: center
+    min-width: 0
+    padding: 10px 20px
+    border-radius: 4px
+    font-size: 1rem
+    transition: transform .15s ease, box-shadow .15s ease
+
+    &:hover
+      transform: scale(1.05)
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04)
+
+  .friend-avatar-link
+    flex: 0 0 3rem
+    border: none
+
+  .friend-avatar
+    display: block
+    width: 3rem
+    height: 3rem
+    margin-right: 1em
+    border-radius: 4px
+    object-fit: cover
+
+  .friend-card-content
+    min-width: 0
+    width: 100%
+    overflow: hidden
+
+  .friend-name
+    color: $color-link
+    font-weight: bold
+    text-decoration: none
+
+    &:hover
+      color: $color-accent-1
+
+  .friend-description
+    min-width: 0
+    overflow: hidden
+    color: #a3a3a3
+    font-size: 14px
+    white-space: nowrap
+    text-overflow: ellipsis
+
+@media screen and (max-width: 600px)
+  .links-content
+    .friend-list
+      grid-template-columns: 1fr
