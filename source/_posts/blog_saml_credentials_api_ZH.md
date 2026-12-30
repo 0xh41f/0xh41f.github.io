@@ -1,6 +1,6 @@
 ---
 title: Chrome SAML 凭证传递 API 的信任边界缺口：IdP 页面里的任意跨源 iframe 改写用户的登录密码
-date: 2026-11-06 20:30:00
+date: 2026-12-16 20:30:00
 categories:
   - cyber
 tags:
