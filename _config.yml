@@ -32,11 +32,11 @@ theme_config:
     gravatar: false
     grayout: true
   nav:
-    h0m3: /
-    ab0ut: /about/
-    art1cl3s: /archives/
-    l1nks: /links/
-    s3arch: /search/
+    H0m3: /
+    Art1cl3s: /archives/
+    "网络安全": /categories/cyber/
+    "随笔": /categories/essay/
+    "友链": /links/
   social_links:
     - icon: github
       link: https://github.com/0xh41f
