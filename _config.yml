@@ -30,7 +30,7 @@ theme_config:
     height: 50
     url: /images/logo.png
     gravatar: false
-    grayout: true
+    grayout: false
   nav:
     H0m3: /
     Art1cl3s: /archives/
