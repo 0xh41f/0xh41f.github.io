@@ -8,6 +8,7 @@ tags:
 ---
 
 ## 摘要
+这个洞是笔者由glm-5.3强力驱动挖出来的，很不巧的是隐蔽性如此高的一个洞居然能撞。。。现在这个洞应该已经修了，所以把报告发一下吧。
 
 Chrome 的企业 SAML 登录流程里有一个"凭证传递 API"（credentials passing API）。它的设计用途是让 SAML IdP 的页面把用户刚刚输入的密码交给 Chrome，并且只允许 IdP 页面调用。但承载这类调用的消息通道在凭证路径上没有做任何 origin 校验，结果是：IdP 登录页里嵌入的**任意跨源 iframe**，包括统计脚本、广告、客服挂件，或者任何被入侵的第三方内容，都能调用这个 API，把攻击者选定的值设成用户的登录密码。API 一旦被调用，用户真实输入的密码就会被丢弃。
 
@@ -18,17 +19,17 @@ Chrome 的企业 SAML 登录流程里有一个"凭证传递 API"（credentials p
 企业用户通过 SAML 单点登录进入 Chrome 或 ChromeOS 时，身份验证发生在公司的 IdP 页面上。验证成功后，Chrome 拿到的是 SAML 断言，而不是用户的密码。但 ChromeOS 需要密码来加密用户数据并支持离线登录，所以 Chrome 提供了一个 API，让 IdP 页面在验证完用户之后主动把密码传给 Chrome。`saml_injected.js` 文件头的注释写得很清楚：
 
 ```js
-/**
- * @fileoverview
- * Script to be injected into SAML provider pages, serving three main purposes:
- * 1. Signal hosting extension that an external page is loaded so that the
- *    UI around it should be changed accordingly;
- * 2. Provide an API via which the SAML provider can pass user credentials to
- *    Chrome OS, allowing the password to be used for encrypting user data and
- *    offline login.
- * 3. Scrape password fields, making the password available to Chrome OS even if
- *    the SAML provider does not support the credential passing API.
- */
+
+  @fileoverview
+  Script to be injected into SAML provider pages, serving three main purposes:
+  1. Signal hosting extension that an external page is loaded so that the
+     UI around it should be changed accordingly;
+  2. Provide an API via which the SAML provider can pass user credentials to
+     Chrome OS, allowing the password to be used for encrypting user data and
+     offline login.
+  3. Scrape password fields, making the password available to Chrome OS even if
+     the SAML provider does not support the credential passing API.
+ 
 ```
 
 API 本身很简单。IdP 页面向自己的 `window` 发送 `postMessage`，消息类型是 `gaia_saml_api`，调用方法有三种：
@@ -322,24 +323,6 @@ window.postMessage({
 - **真实密码被抑制。** 用户没有任何可见的反馈能察觉异常。
 - **前提条件很少。** 企业 SAML 登录，加上 IdP 页面里有任意一个第三方跨源 iframe。不需要额外的用户交互，也不需要其他漏洞。普通网页无法直接触发这个问题，攻击者必须先进入 IdP 页面。
 
-## 8. 提交与结果
-
-报告于 2026-11-06 提交到 Google VRP，分类为 Chrome。以下是报告页面上的时间线，均为 2026-11-06：
-
-| 时间 | 事件 |
-|---|---|
-| 02:33 | 自动回执，确认收到报告 |
-| 02:44 | Google 评论："Successfully reproduced on Linux."，列出四个渠道的复现结果和复现配方 |
-| 02:46 | Sheepdog 自动分派，附 `reprobot.log` |
-| 02:47 | 状态更新为 TRIAGED |
-| 15:52 | Google 工程师评论："Setting milestone because of s0/s1 severity." |
-| 21:14 | 状态更新为 DUPLICATE |
-
-最终状态是 **Duplicate**。按字面含义，这个问题在此之前已经被其他人报告，或者已经在 Google 内部被追踪；页面没有说明重复的是哪一条。报告页面上没有奖金记录。
-
-页面上还有一段自动生成的"Report Analysis"，结论是"Out of Scope: The report is out of scope for the selected VRP."，并注明这段反馈不属于用户提交的内容。它与人工分派的结论并不一致：自动分析认为超出范围，而工程师按照 S0/S1 的严重级别设置了修复里程碑。
-
-我没有再追问重复的具体原因。从提交到关闭的整个过程不到 19 个小时，问题本身得到了确认，但发现者的位置不属于这份报告。
 
 ## 9. 修复建议
 
@@ -358,11 +341,8 @@ window.postMessage({
 3. **经过中继之后，消费端的校验只能覆盖最后一跳。** `onConnected_` 里的窗口检查并没有错，它只是回答不了"最初的发起者是谁"。只要架构里有转发，发起者的身份就必须在转发环节被约束，或者被原样传递下去。
 4. **以 `all_frames: true` 注入的特权脚本需要 frame 门控。** 同一个文件里已经给不敏感的功能加了顶层 frame 的限制，传递密码的 API 反而没有。
 5. **在消费者端看来"已经被补偿"的缺失校验，值得再往上游追一层。** 最初发现的疑点是中继链在宿主一侧不检查来源，但这个缺口实际上被消费端的检查抵消了。真正的洞在下一层：子 frame 的转发路径。
-6. **被标记为"已饱和"的攻击面也可能有漏洞。** `saml_injected.js` 的版权头是 2013 年，这段代码已经存在了十多年。
-7. **先到先得。** 这次的问题是别人先报了。复现做得再完整，也改变不了 Duplicate 的结果。发现之后尽快提交，比把报告打磨到完美更重要。
 
 ## 附：引用说明
 
 - 文中的源码行号来自 2026-11-05 的 Chromium `main` 快照，涉及文件均位于 `chrome/browser/resources/gaia_auth_host/`，以及 `chrome/browser/ui/webui/signin/`。
 - 本地动态验证的输出摘自验证当天（2026-11-06）的记录。
-- Google 侧的时间线和评论内容摘自 bughunters.google.com 上的报告页面。
