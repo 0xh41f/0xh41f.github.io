@@ -1,0 +1,24 @@
+# Site
+title: 0xh41f's blog
+subtitle: ''
+description: ''
+keywords:
+author: 0xh41f
+language: zh-CN
+timezone: Asia/Shanghai
+
+# URL
+url: https://0xh41f.github.io/
+root: /
+permalink: :year/:month/:day/:title/
+
+# Directory
+source_dir: source
+public_dir: public
+
+# Writing
+new_post_name: :title.md
+post_asset_folder: false
+
+# Theme
+theme: landscape
